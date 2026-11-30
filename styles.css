@@ -1075,5 +1075,27 @@ button[aria-label="Next new arrivals"] {
 }
  .admin-input { margin-top: .5rem; display: block; width: 100%; border-radius: .75rem; border: 1px solid rgb(226 232 240); background: white; padding: .75rem 1rem; color: rgb(15 23 42); outline: none; transition: border-color .2s, box-shadow .2s; }
  .admin-input:focus { border-color: rgb(13 148 136); box-shadow: 0 0 0 3px rgb(204 251 241); }
+@keyframes admission-403-float { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -16px, 0) rotate(7deg); } }
+@keyframes admission-403-pulse { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+.admission-403-page { position: relative; display: grid; min-height: 100vh; place-items: center; overflow: hidden; padding: 24px; background: radial-gradient(circle at 20% 20%, #d9f99d 0, transparent 28%), linear-gradient(135deg, #073f42, #102d35 60%, #071c24); color: white; }
+.admission-403-card { position: relative; z-index: 1; width: min(100%, 680px); padding: clamp(32px, 7vw, 72px); border: 1px solid rgb(255 255 255 / .18); border-radius: 36px; background: rgb(255 255 255 / .1); box-shadow: 0 28px 80px rgb(0 0 0 / .28); text-align: center; backdrop-filter: blur(18px); }
+.admission-403-code { display: flex; justify-content: center; gap: 10px; color: #d9f99d; font-size: clamp(76px, 18vw, 150px); font-weight: 1000; line-height: .8; letter-spacing: -.1em; }
+.admission-403-zero { display: inline-grid; place-items: center; width: .78em; height: .78em; border: .08em solid currentColor; border-radius: 50%; font-size: .7em; animation: admission-403-float 4s ease-in-out infinite; }
+.admission-403-kicker { margin-top: 28px; color: #bef264; font-size: 12px; font-weight: 900; letter-spacing: .25em; text-transform: uppercase; }
+.admission-403-card h1 { margin-top: 12px; font-size: clamp(28px, 5vw, 48px); font-weight: 900; letter-spacing: -.03em; }
+.admission-403-card p:not(.admission-403-kicker) { margin: 18px auto 0; max-width: 500px; color: #d5eeee; font-size: 17px; line-height: 1.75; }
+.admission-403-orbit { position: absolute; width: 220px; height: 220px; border: 1px solid rgb(190 242 100 / .35); border-radius: 50%; animation: admission-403-float 7s ease-in-out infinite; }
+.admission-403-orbit-one { top: 9%; left: 8%; }.admission-403-orbit-two { right: 7%; bottom: 8%; width: 150px; height: 150px; animation-delay: -2s; }
+.admission-403-pulse { display: flex; justify-content: center; gap: 8px; margin-top: 30px; }.admission-403-pulse i { width: 9px; height: 9px; border-radius: 50%; background: #bef264; animation: admission-403-pulse 1.4s ease-in-out infinite; }.admission-403-pulse i:nth-child(2) { animation-delay: .18s; }.admission-403-pulse i:nth-child(3) { animation-delay: .36s; }
+@media (prefers-reduced-motion: reduce) { .admission-403-orbit, .admission-403-zero, .admission-403-pulse i { animation: none; } }
+.admission-403-terminal { position: relative; min-height: 100vh; overflow: hidden; padding: 7vh 8vw; background: linear-gradient(120deg, #19002c 0%, #030305 100%); color: #f5f5f5; }
+.admission-403-terminal::after { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgb(255 255 255 / .025) 0 1px, transparent 1px 4px); content: ''; }
+.admission-403-terminal h1 { position: fixed; inset: 50% 0 auto; z-index: 1; width: 100vw; transform: translateY(-50%); color: rgb(255 255 255 / .12); font-family: Montserrat, Arial, sans-serif; font-size: min(45vw, 620px); font-weight: 700; line-height: .8; text-align: center; text-shadow: 0 0 50px rgb(0 0 0 / .35); }
+.admission-403-terminal-copy { position: relative; z-index: 2; width: min(100%, 1100px); margin: 0 auto; padding: 30px 30px 10px; box-shadow: 0 0 150px -20px rgb(0 0 0 / .65); font-family: "Share Tech Mono", ui-monospace, SFMono-Regular, Consolas, monospace; animation: admission-403-terminal-type 900ms steps(1, end) both; }
+.admission-403-terminal-copy p { margin: 0 0 20px; color: #f5f5f5; font-size: clamp(14px, 1.45vw, 18px); line-height: 1.35; }
+.admission-403-terminal-copy span { color: #f0c674; }.admission-403-terminal-copy i { color: #8abeb7; }.admission-403-terminal-copy b { color: #81a2be; }.admission-403-terminal-copy a { color: #8abeb7; text-decoration: none; }.admission-403-terminal-copy a:hover { text-decoration: underline; }
+@keyframes admission-403-terminal-type { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@media (max-width: 640px) { .admission-403-terminal { padding: 24px 16px; }.admission-403-terminal-copy { padding: 20px 8px 10px; }.admission-403-terminal h1 { font-size: 55vw; } }
+@media (prefers-reduced-motion: reduce) { .admission-403-terminal-copy { animation: none; } }
  @keyframes testimonial-in-out { 0%, 8% { opacity: 0; transform: translateY(14px) scale(.985); } 16%, 78% { opacity: 1; transform: translateY(0) scale(1); } 92%, 100% { opacity: 0; transform: translateY(-14px) scale(.985); } }
  @media (prefers-reduced-motion: reduce) { .motion-safe\:animate-\[testimonial-in-out_5200ms_ease-in-out_infinite\] { animation: none !important; } }

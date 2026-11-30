@@ -5,6 +5,11 @@ import { useContentCollection } from './useContentCollection';
 
 const SOP_DRIVE_FOLDER = 'https://drive.google.com/drive/folders/1cGlI5bhOqSBCaIdHiHfpxb22BVCYEw27?usp=drive_link';
 const sopDriveUrl = id => `https://drive.google.com/file/d/${id}/view?usp=drive_link`;
+const HIGHLIGHTED_SOP_DOCUMENTS = [
+  { title: 'AES Combined SOPs 2026 - 2027', file: 'aes-sops-2026-27.pdf', size: '174 pages', description: 'The complete school-wide Standard Operating Procedures volume, including the approved SOP index and operational procedures for the academic year.' },
+  { title: 'AES School Policies 2026 - 2027', file: 'aes-policy-2026-27.pdf', size: '63 pages', description: 'The consolidated school policies covering admissions, safeguarding, academics, staff, student life, and governance.' },
+  { title: 'AES Accreditation Manual 2026 - 2027', file: 'aes-accreditation-manual-2026-27.pdf', size: '38 pages', description: 'The school accreditation manual covering institutional background, governance, facilities, curriculum, documentation, and quality systems.' }
+];
 
 export const SOP_DOCUMENTS = [
   { title: 'School SOP', category: 'School-wide', file: 'school-sop.pdf', size: '3.1 MB', featured: true, driveUrl: sopDriveUrl('1RpH9K_EpryUf-QI7ILB2_dWiib2qGs4L') },
@@ -187,6 +192,21 @@ function DocumentLibraryPage({ library }) {
             </Link>
           </div>
         </section>
+
+        {library === 'sop' && <section className="mt-10 grid gap-5 lg:grid-cols-3" aria-label="Highlighted school documents">
+          {HIGHLIGHTED_SOP_DOCUMENTS.map((document, index) => <article key={document.file} className="sop-combined-card flex h-full flex-col rounded-2xl border-2 border-amber-400 bg-gradient-to-br from-amber-50 via-white to-yellow-50 p-5 shadow-lg shadow-amber-100 sm:p-7" aria-labelledby={`highlighted-sop-title-${index}`}>
+            <div className="flex-1">
+              <p className="text-xs font-black uppercase tracking-widest text-amber-700">Highlighted school document</p>
+              <h2 id={`highlighted-sop-title-${index}`} className="mt-2 text-2xl font-extrabold text-slate-900">{document.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700">{document.description}</p>
+              <p className="mt-2 text-xs font-bold uppercase tracking-wide text-amber-800">PDF document · {document.size}</p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={`/sop/${document.file}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 transition-colors hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2">View PDF <OpenIcon /></a>
+              <a href={`/sop/${document.file}`} download className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-amber-400 bg-white px-4 py-2.5 text-sm font-extrabold text-amber-900 transition-colors hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2">Download <DownloadIcon /></a>
+            </div>
+          </article>)}
+        </section>}
 
         <section className="mt-10 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-7">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
