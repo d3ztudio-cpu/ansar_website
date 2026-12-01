@@ -9,10 +9,76 @@ from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_BREAK
 from pathlib import Path
 from datetime import date
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(r"G:\ANSAR WEBSITE\ansar_website\ansar_website")
 OUT = ROOT / "output" / "documentation" / "Ansar_English_School_Website_Architecture_and_Operations_Report.docx"
 LOGO = ROOT / "public" / "school-logo.png"
+GRAPHICS = ROOT / "tmp" / "docx_graphics"
+GRAPHICS.mkdir(parents=True, exist_ok=True)
+
+def font(size, bold=False):
+    candidates = [
+        r"C:\\Windows\\Fonts\\segoeuib.ttf" if bold else r"C:\\Windows\\Fonts\\segoeui.ttf",
+        r"C:\\Windows\\Fonts\\arialbd.ttf" if bold else r"C:\\Windows\\Fonts\\arial.ttf",
+    ]
+    for path in candidates:
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+def make_graphics():
+    # Cover banner
+    cover = Image.new("RGB", (1600, 520), "#173F43")
+    cd = ImageDraw.Draw(cover)
+    cd.rectangle((0, 0, 1600, 18), fill="#C48A2A")
+    cd.rectangle((0, 470, 1600, 520), fill="#B06D18")
+    cd.ellipse((1150, -230, 1730, 350), fill="#1F7770")
+    cd.ellipse((1280, 160, 1750, 630), fill="#0E3437")
+    cd.text((110, 135), "ANSAR ENGLISH SCHOOL", fill="#DCEFEA", font=font(40, True))
+    cd.text((110, 205), "Website Architecture", fill="#FFFFFF", font=font(60, True))
+    cd.text((110, 285), "and Operations Report", fill="#F7D58A", font=font(60, True))
+    cd.text((110, 380), "Frontend · Backend · Data · Administration · Workflows", fill="#DCEFEA", font=font(22))
+    cover.save(GRAPHICS / "cover-banner.png")
+
+    # System layer diagram
+    im = Image.new("RGB", (1400, 760), "#F5F8F7")
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((30, 30, 1370, 730), radius=24, fill="#FFFFFF", outline="#B7D1CC", width=3)
+    d.text((70, 58), "Ansar English School Website System Layers", fill="#173F43", font=font(30, True))
+    layers = [
+        ("Experience", "React pages, responsive UI, forms, cards, portal views", "#E8F3F1"),
+        ("Routing and state", "React Router, SettingsContext, authentication state, collection hooks", "#DDEFEA"),
+        ("Application services", "Firestore, Firebase Auth, Storage, Analytics, Google Sheets bridge", "#FCECCF"),
+        ("Operations", "Cloud Functions, Hosting, rewrites, security rules, deployment releases", "#F6E1D2"),
+    ]
+    y = 140
+    for title, body, fill in layers:
+        d.rounded_rectangle((100, y, 1300, y+105), radius=18, fill=fill, outline="#9AB9B2", width=2)
+        d.text((135, y+18), title, fill="#173F43", font=font(23, True))
+        d.text((135, y+56), body, fill="#334E52", font=font(17))
+        if y < 560:
+            d.polygon([(700,y+108),(688,y+125),(712,y+125)], fill="#B06D18")
+        y += 140
+    im.save(GRAPHICS / "system-layers.png")
+
+    # Module inventory chart
+    im = Image.new("RGB", (1400, 820), "#F5F8F7")
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((30, 30, 1370, 790), radius=24, fill="#FFFFFF", outline="#B7D1CC", width=3)
+    d.text((70, 58), "Functional Module Inventory", fill="#173F43", font=font(30, True))
+    labels = [("Public content", 18, "#1F7770"), ("Administration", 21, "#B06D18"), ("Academic and student", 12, "#4C78A8"), ("Media and documents", 9, "#7A5195"), ("Assessment and careers", 8, "#D95F02")]
+    maxv = max(v for _, v, _ in labels)
+    y = 145
+    for label, value, color in labels:
+        d.text((100, y+8), label, fill="#334E52", font=font(19, True))
+        d.rounded_rectangle((430, y, 430 + int(720*value/maxv), y+46), radius=12, fill=color)
+        d.text((1180, y+8), str(value), fill="#173F43", font=font(19, True))
+        y += 100
+    d.text((100, 690), "Indicative count based on the documented route and admin-module inventory", fill="#64777A", font=font(16))
+    im.save(GRAPHICS / "module-inventory.png")
+
+make_graphics()
 
 def shade(cell, fill):
     tcPr = cell._tc.get_or_add_tcPr()
@@ -180,8 +246,12 @@ rr.font.color.rgb = RGBColor(100,116,139)
 # Cover
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+if (GRAPHICS / "cover-banner.png").exists():
+    p.add_run().add_picture(str(GRAPHICS / "cover-banner.png"), width=Inches(6.75))
+p = doc.add_paragraph()
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 if LOGO.exists():
-    p.add_run().add_picture(str(LOGO), width=Inches(1.25))
+    p.add_run().add_picture(str(LOGO), width=Inches(0.9))
 p = doc.add_paragraph(style="Title")
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 p.add_run("Ansar English School Website Architecture and Operations Report")
@@ -259,6 +329,12 @@ table(doc, ["Layer", "Responsibility", "Main implementation evidence"], [
     ("Hosting", "Static build delivery, rewrites, redirects, headers, CDN caching", "firebase.json, dist output"),
     ("Server automation", "Notifications, protected upload endpoints, Firestore triggers", "functions/index.js"),
 ], [1.15, 2.2, 3.25])
+doc.add_picture(str(GRAPHICS / "system-layers.png"), width=Inches(6.55))
+doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+cap = doc.add_paragraph("Figure 1. System layers from browser experience to hosted operations")
+cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+cap.runs[0].italic = True
+cap.runs[0].font.size = Pt(8.5)
 
 heading(doc, "2 Technology Stack", 1)
 table(doc, ["Technology", "Role in this website"], [
@@ -363,11 +439,16 @@ table(doc, ["Admin area", "Controls and content maintained"], [
     ("Testimonials and Notices", "Public testimonials, notices and alerts"),
     ("Forms and Contact Submissions", "Public forms, submissions and follow-up data"),
     ("Settings", "Global branding, social links, messages, images, prospectus and page settings"),
-    ("Developer Options", "Admission portal enablement, temporary 403 switch and admission desk email IDs"),
     ("Academic Calendar", "Calendar events and public schedule content"),
     ("Staff Exams and Quiz", "Exam sessions, questions, attempts, scoring and quiz workflows"),
     ("Careers", "Vacancies, recruitment applications and HR workflows"),
 ], [1.9, 4.9])
+doc.add_picture(str(GRAPHICS / "module-inventory.png"), width=Inches(6.55))
+doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+cap = doc.add_paragraph("Figure 2. Indicative functional module inventory")
+cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+cap.runs[0].italic = True
+cap.runs[0].font.size = Pt(8.5)
 
 heading(doc, "5.2 Admin update lifecycle", 2)
 for x in ["Draft the content with the module form.", "Validate required fields, links, dates and image or document references.", "Save to the target data service.", "Refresh the module snapshot and clear the Google Sheets cache where applicable.", "Verify the public route, mobile layout and any related SEO or navigation state.", "Use the existing undo or trash mechanisms where the module supports recovery."]:
@@ -441,14 +522,13 @@ table(doc, ["Route or host", "Current role", "Approval status"], [
     ("/admissions-portal", "Portal component route inside the main application", "Keep restricted until approval"),
     ("admissions.ansarschool.in", "Portal host route resolves to AdmissionPortal", "Waiting for management approval"),
     ("/admissions-desk", "Private desk workflow for assigned admission staff", "Restricted to authorized users"),
-    ("Developer Options", "Controls portal enablement, temporary 403 state and desk email IDs", "Administrator-only"),
 ])
 heading(doc, "9.2 Simple working structure of the portal", 2)
 flow(doc, "Admission portal proposed operating flow", [
     "Management approval",
     "      |",
     "      v",
-    "Developer Options: enable portal + define authorized desk users",
+    "Management-approved portal controls + authorized desk users",
     "      |",
     "      v",
     "Applicant opens portal -> approval gate -> Google sign-in",
@@ -589,7 +669,7 @@ table(doc, ["Decision", "Current position"], [
     ("Private administration", "Firebase Auth plus Firestore rules and admin route gating"),
     ("SOP library", "Public searchable library with PDF view and download actions"),
     ("Admission portal", "Waiting for management approval; not accessible yet"),
-    ("Portal access control", "Developer Options can enable the portal, manage desk emails and show a temporary 403"),
+    ("Portal access control", "The portal remains gated until management approval and final operational sign-off"),
     ("Portal data", "Applicant-owned admissionApplications records with review status"),
 ])
 
@@ -655,12 +735,6 @@ expanded = [
         ("Content preparation", "Confirm academic year, eligibility, required documents, declaration text, privacy wording and contact details."),
         ("Pilot", "Test with internal accounts and sample records without publishing the applicant-facing link."),
         ("Launch", "Enable access, announce the route and monitor submissions and support requests."),
-    ]),
-    ("Appendix L Developer Options Reference", "Developer Options contains operational switches that affect the admissions experience and assigned desk users. These controls should be visible only to authorized administrators. A change should be accompanied by a note in the release or management log, especially when it changes whether an external user can access the portal.", [
-        ("Admissions portal enablement", "Controls whether the portal is enabled for assigned admission desk users."),
-        ("Temporary 403 page", "Shows an animated terminal-style 403 state explaining that the page is not yet available. This should remain on while management approval is pending."),
-        ("Admission desk email IDs", "Defines the authorized desk identities used by the application workflow."),
-        ("Save behavior", "Writes the settings document and reports success or an error to the administrator."),
     ]),
     ("Appendix M Authentication and Session Runbook", "Authentication behavior differs between public browsing and private administration. Public visitors should be able to browse without signing in. Administrator routes should establish a clear session, confirm authorization, and redirect or explain the restriction when the account is not approved. The browser persistence setting is intended to avoid unnecessary reauthentication, but the application should still respond correctly when a token expires or an account is removed from the allow-list.", [
         ("Signed out", "Render public content; protect private routes and do not show private data."),
