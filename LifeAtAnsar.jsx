@@ -131,7 +131,7 @@ export default function LifeAtAnsar() {
         </section>
 
         <div className="mt-14 space-y-16">
-          {sections.map((section, index) => (
+          {sections.filter(section => section.key !== 'clubs').map((section, index) => (
             <section key={section.key} className={`grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-10 ${index % 2 ? 'lg:[&>*:first-child]:order-2' : ''}`}>
               <div className="lg:sticky lg:top-24"><ImageCarousel images={section.images} title={section.title} /></div>
               <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-9">

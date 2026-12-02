@@ -10,6 +10,7 @@ import { LEARNING_LABS } from './learningLabsConfig';
 const CHAT_MODEL = 'gemini-3.5-flash';
 
 const NAVIGATION_GUIDE = [
+  { label: 'About', path: '/about', keywords: ['about', 'institution', 'history', 'trust', 'leadership', 'principal', 'director'] },
   { label: 'Admissions', path: '/admission', keywords: ['admission', 'apply', 'fee', 'fees', 'payment', 'tc', 'prospectus'] },
   { label: 'Academics', path: '/academics', keywords: ['academic', 'class', 'cbse', 'curriculum', 'exam', 'learning'] },
   { label: 'News', path: '/news', keywords: ['news', 'update', 'announcement'] },
@@ -90,7 +91,7 @@ function trimText(value = '', limit = 220) {
 function formatItems(items, fields) {
   return items
     .filter(item => item && item.published !== false)
-    .slice(0, 6)
+    .slice(0, 12)
     .map(item => fields.map(field => item[field]).filter(Boolean).join(' - '))
     .filter(Boolean)
     .join('\n');
@@ -129,7 +130,7 @@ function buildSiteContext({ settings, updates, achievements, disclosures, ansarT
   const dateOrderedAchievements = [...achievements].sort((a, b) => getContentDateTime(b) - getContentDateTime(a));
   const pageSummaries = pages
     .filter(page => page?.published !== false)
-    .slice(0, 8)
+    .slice(0, 30)
     .map(page => `${page.title || page.slug}: ${trimText(page.bodyHtml || page.content || page.description, 180)}`)
     .join('\n');
   const leadershipSummary = leadership
@@ -174,7 +175,7 @@ function buildSiteContext({ settings, updates, achievements, disclosures, ansarT
     summarizeCollection(learningFeatures, 'Student-centric learning features'),
     `Public disclosure documents:\n${formatItems(disclosures, ['section', 'title']) || 'No public disclosure documents currently loaded.'}`,
     `Ansar Times:\n${formatItems(ansarTimes, ['year', 'month']) || 'No magazine issues currently loaded.'}`,
-    `Admin-managed pages:\n${pageSummaries || 'No extra admin pages currently loaded.'}`,
+    `All admin-managed website pages currently loaded:\n${pageSummaries || 'No extra admin pages currently loaded.'}`,
     `Experiential Learning Labs:\n${labsSummary}`,
     `Navigation map: ${NAVIGATION_GUIDE.map(item => `${item.label}=${item.path}`).join(', ')}, Ansar Media and Production=/ansar-media-production, Sports=/sports-page, ATL=/atl, Ansar Sprouts=/ansar-sprouts, Life at Ansar=/life-at-ansar.`
   ].join('\n\n');
@@ -188,6 +189,48 @@ function findNavigationMatches(question) {
 function isDetailedSchoolQuestion(question) {
   const normalized = question.toLowerCase();
   return [
+    'admission',
+    'application',
+    'apply',
+    'fee',
+    'fees',
+    'payment',
+    'prospectus',
+    'transfer',
+    'tc',
+    'policy',
+    'policies',
+    'document',
+    'disclosure',
+    'transport',
+    'bus',
+    'calendar',
+    'schedule',
+    'timing',
+    'uniform',
+    'hostel',
+    'library',
+    'sports',
+    'activity',
+    'activities',
+    'event',
+    'news',
+    'achievement',
+    'gallery',
+    'magazine',
+    'ansar times',
+    'career',
+    'job',
+    'vacancy',
+    'contact',
+    'phone',
+    'email',
+    'address',
+    'location',
+    'procedure',
+    'process',
+    'how do i',
+    'how can i',
     'institution',
     'school',
     'ansar',
@@ -308,8 +351,10 @@ function getFallbackAnswer(question, context) {
 export default function SchoolChatbot() {
   const settings = useSettings();
   const [isOpen, setIsOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const thinkingStartedAtRef = useRef(0);
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -374,6 +419,7 @@ export default function SchoolChatbot() {
     const userMessage = { role: 'user', text: question };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
+    thinkingStartedAtRef.current = Date.now();
     setLoading(true);
 
     try {
@@ -384,12 +430,16 @@ export default function SchoolChatbot() {
       });
       const conversation = [...conversationRef.current, userMessage].slice(-8);
       const prompt = [
-        'You are the formal, helpful website assistant for Ansar English School.',
-        'Answer only from the provided website/admin/sheet context. If information is missing, say so and guide the visitor to Contact.',
+        'You are the official website assistant for Ansar English School, Perumpilavu, Thrissur, Kerala. Respond like a polished ChatGPT-style professional assistant: formal, warm, respectful, clear, confident, and genuinely helpful. Your only subject is Ansar English School and its officially published programmes, facilities, people, services, policies, and website content.',
+        'Write naturally and graciously. Begin with a direct answer, then add the most useful supporting details. Use short paragraphs, descriptive headings, and numbered steps where appropriate. Avoid robotic wording, repetition, excessive disclaimers, and unnecessary filler. Address the visitor as you when helpful.',
+        'Do not provide information about other schools, compare Ansar English School with other institutions, or pretend to represent another school. If the visitor asks about another school, politely explain that you can only help with Ansar English School and invite them to ask an Ansar-related question.',
+        'Handle every institution-related question you can from the provided website/admin/sheet context, including questions about academics, admissions, fees, procedures, policies, facilities, people, programmes, activities, documents, transport, contact details, and website navigation.',
+        'Answer only from the provided website/admin/sheet context. If a specific fact is not present, clearly say that it is not currently published and guide the visitor to the relevant page or Contact; never invent an answer.',
+        'When the visitor asks how to do something or asks about a procedure (such as admission, fee payment, contacting the school, finding a document, applying, registering, or navigating the website), explain the process as clear numbered steps using only the context. Include the exact page or portal link when available, and state what the visitor should prepare or expect. Do not give only a page name as the answer.',
         detailedMode
           ? 'For questions about the institution, leadership, history, facilities, or website navigation, give a detailed, well-structured answer in 2 to 5 short paragraphs. Include relevant facts, names, milestones, page names, and helpful next steps from the context.'
           : 'Keep replies concise, polite, and navigation-oriented. Mention relevant page names and paths when useful.',
-        'Do not answer in one line when the visitor asks to explain the institution, leaders, or website. Use clear headings or short paragraphs when that makes the answer easier to read.',
+        'Do not answer in one line when the visitor asks about the institution, its people, programmes, facilities, policies, or procedures. Use clear headings, numbered steps, or short paragraphs when that makes the answer easier to read.',
         'Do not invent dates, fees, phone numbers, or policies.',
         `Website context:\n${liveSiteContext}`,
         `Conversation:\n${conversation.map(message => `${message.role}: ${message.text}`).join('\n')}`,
@@ -407,7 +457,9 @@ export default function SchoolChatbot() {
       conversationRef.current = [...conversationRef.current, userMessage, assistantMessage].slice(-8);
       setMessages(prev => [...prev, assistantMessage]);
     } finally {
-      setLoading(false);
+      const elapsed = Date.now() - thinkingStartedAtRef.current;
+      const remaining = Math.max(0, 650 - elapsed);
+      window.setTimeout(() => setLoading(false), remaining);
     }
   };
 
@@ -419,7 +471,9 @@ export default function SchoolChatbot() {
   return (
     <div className="fixed bottom-24 left-4 z-[9998] sm:bottom-5 sm:left-5">
       {isOpen && (
-        <section className="mb-4 flex h-[min(76vh,38rem)] w-[calc(100vw-2.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-2xl">
+        <section className={isFullscreen
+          ? 'fixed inset-0 flex h-[100dvh] w-full flex-col overflow-hidden bg-white'
+          : 'mb-4 flex h-[min(76vh,38rem)] w-[calc(100vw-2.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-2xl'}>
           <header className="flex items-center justify-between bg-emerald-950 px-4 py-3 text-white">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-amber-400 text-emerald-950">
@@ -432,25 +486,42 @@ export default function SchoolChatbot() {
                 <p className="truncate text-xs text-emerald-100">Live website knowledge</p>
               </div>
             </div>
-            <button type="button" onClick={() => setIsOpen(false)} className="rounded-full p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white" aria-label="Close assistant">
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => setIsFullscreen(prev => !prev)} className="rounded-full p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white" aria-label={isFullscreen ? 'Exit full-screen assistant' : 'Open assistant in full screen'}>
+                {isFullscreen ? (
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4M9 21H5a2 2 0 0 1-2-2v-4m12 6h4a2 2 0 0 0 2-2v-4" />
+                  </svg>
+                ) : (
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V5a1 1 0 0 1 1-1h3m9 0h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m9 0h3a1 1 0 0 0 1-1v-3" />
+                  </svg>
+                )}
+              </button>
+              <button type="button" onClick={() => setIsOpen(false)} className="rounded-full p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white" aria-label="Close assistant">
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18 18 6M6 6l12 12" />
               </svg>
-            </button>
+              </button>
+            </div>
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4">
             {messages.map((message, index) => (
               <div key={`${message.role}-${index}`} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${message.role === 'user' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700 border border-slate-100'}`}>
-                  {message.text}
+                  <span className="whitespace-pre-wrap">{message.text}</span>
                 </div>
               </div>
             ))}
             {loading && (
               <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-500 shadow-sm">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
-                Preparing a response
+                <span className="flex items-center gap-1" aria-label="Thinking">
+                  <span className="h-2 w-2 animate-bounce rounded-full bg-emerald-500 [animation-delay:-0.3s]"></span>
+                  <span className="h-2 w-2 animate-bounce rounded-full bg-emerald-500 [animation-delay:-0.15s]"></span>
+                  <span className="h-2 w-2 animate-bounce rounded-full bg-emerald-500"></span>
+                </span>
+                Thinking...
               </div>
             )}
           </div>
