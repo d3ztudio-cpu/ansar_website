@@ -346,12 +346,12 @@ function ValuesAndFaculty() {
 
       <section className="overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-xl">
         <div className="grid lg:grid-cols-[0.75fr_1.25fr]">
-          <div className="flex min-h-72 items-center justify-center bg-gradient-to-br from-amber-100 via-orange-50 to-emerald-100 p-10">
-            <div className="flex h-48 w-48 items-center justify-center rounded-full bg-white text-emerald-800 shadow-xl ring-8 ring-white/60">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-28 w-28" aria-hidden="true">
-                <path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6M8 10h.01M12 10h.01M16 10h.01" />
-                <path d="M7 6V3h10v3" />
-              </svg>
+          <div className="relative min-h-72 overflow-hidden bg-emerald-950 lg:min-h-[38rem]">
+            <img src="/campus-aerial.png" alt="Ansar English School campus" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/75 via-emerald-950/10 to-amber-100/10" />
+            <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8">
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-amber-200">Ansar English School</p>
+              <p className="mt-2 text-lg font-extrabold text-white sm:text-xl">A campus built for learning, growth, and purpose.</p>
             </div>
           </div>
           <div className="p-7 sm:p-10 lg:p-12">

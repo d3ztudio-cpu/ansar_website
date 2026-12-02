@@ -46,6 +46,17 @@ const DEFAULT_SECTIONS = [
   { key: 'spc', title: 'Student Police Cadet (SPC) – Ansar English School, Perumbilavu', body: SPC_CONTENT, images: SPC_IMAGES }
 ];
 
+const STUDENT_CLUBS = [
+  { title: 'Language Club', description: 'Builds confidence in communication, vocabulary, reading, creative writing, and public speaking through engaging language activities.' },
+  { title: 'Happiness Club', description: 'Promotes positivity, kindness, emotional well-being, friendship, and a joyful school environment through meaningful activities.' },
+  { title: 'Media Club', description: 'Introduces students to photography, videography, reporting, podcasting, editing, and responsible digital storytelling.' },
+  { title: 'Maths Club', description: 'Makes mathematics enjoyable through puzzles, games, problem-solving, logical thinking, and practical applications.' },
+  { title: 'Science Club', description: 'Encourages curiosity and scientific thinking through experiments, observations, discoveries, and hands-on learning.' },
+  { title: 'Forum Club', description: 'Develops discussion, critical thinking, teamwork, leadership, and respectful expression of ideas on relevant topics.' },
+  { title: 'IT Club', description: 'Builds digital confidence through computer skills, coding, technology exploration, innovation, and safe digital practices.' },
+  { title: 'Art & Music Club', description: 'Nurtures creativity and self-expression through drawing, painting, music, rhythm, performance, and appreciation of the arts.' }
+];
+
 function ImageCarousel({ images, title }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -131,7 +142,21 @@ export default function LifeAtAnsar() {
         </section>
 
         <div className="mt-14 space-y-16">
-          {sections.filter(section => section.key !== 'clubs').map((section, index) => (
+          {sections.map((section, index) => section.key === 'clubs' ? (
+            <section key={section.key} className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-9">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-600">Life at Ansar</p>
+              <h2 className="mt-3 text-3xl font-extrabold leading-tight text-emerald-950">{section.title}</h2>
+              <p className="mt-4 max-w-3xl text-base leading-8 text-slate-700">Student clubs help learners discover their interests, develop confidence, and grow through creativity, collaboration, communication, and practical learning.</p>
+              <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {STUDENT_CLUBS.map(club => (
+                  <article key={club.title} className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-5 transition-shadow hover:shadow-md">
+                    <h3 className="text-xl font-extrabold text-emerald-950">{club.title}</h3>
+                    <p className="mt-3 text-sm leading-7 text-slate-700">{club.description}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ) : (
             <section key={section.key} className={`grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-10 ${index % 2 ? 'lg:[&>*:first-child]:order-2' : ''}`}>
               <div className="lg:sticky lg:top-24"><ImageCarousel images={section.images} title={section.title} /></div>
               <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-9">

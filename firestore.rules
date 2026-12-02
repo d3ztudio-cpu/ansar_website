@@ -833,13 +833,23 @@ service cloud.firestore {
 
     match /testimonials/{testimonialId} {
       allow read: if resource.data.published == true || isAdmin();
-      allow create, update: if isAdmin()
+      allow create: if request.resource.data.keys().hasOnly(['name', 'detail', 'designation', 'testimonial', 'message', 'year', 'category', 'categoryLabel', 'imageUrl', 'photoUrl', 'published', 'featured', 'status', 'createdAt', 'updatedAt', 'imagePath'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 120
-        && request.resource.data.category in ['parents', 'alumni', 'staff']
+        && request.resource.data.category in ['student', 'parent', 'former-staff', 'parents', 'alumni', 'staff']
         && request.resource.data.testimonial is string && request.resource.data.testimonial.size() >= 20 && request.resource.data.testimonial.size() <= 1500
-        && request.resource.data.published is bool && request.resource.data.featured is bool
+        && request.resource.data.message is string && request.resource.data.message.size() >= 20 && request.resource.data.message.size() <= 1500
+        && request.resource.data.designation is string && request.resource.data.designation.size() >= 2 && request.resource.data.designation.size() <= 120
+        && request.resource.data.year is string && request.resource.data.year.size() >= 1 && request.resource.data.year.size() <= 20
         && request.resource.data.imageUrl is string && request.resource.data.imageUrl.size() <= 2000
-        && request.resource.data.imagePath is string && request.resource.data.imagePath.size() <= 300;
+        && request.resource.data.photoUrl is string && request.resource.data.photoUrl.size() <= 2000
+        && request.resource.data.published == false
+        && request.resource.data.featured == false
+        && request.resource.data.status == 'pending';
+      allow update: if isAdmin()
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 120
+        && request.resource.data.category in ['student', 'parent', 'former-staff', 'parents', 'alumni', 'staff']
+        && request.resource.data.testimonial is string && request.resource.data.testimonial.size() >= 20 && request.resource.data.testimonial.size() <= 1500
+        && request.resource.data.published is bool && request.resource.data.featured is bool;
       allow delete: if isAdmin();
     }
 

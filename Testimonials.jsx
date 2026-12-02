@@ -1,13 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { addDoc, collection, onSnapshot, query, serverTimestamp, where } from 'firebase/firestore';
 import { db } from './firebase-init';
 import Layout from './Layout';
+import { isImageFile, uploadImageToHostinger } from './hostingerUpload';
 
 export const TESTIMONIAL_CATEGORIES = [
-  { key: 'parents', label: 'Parents', title: "Parents' Voices" },
-  { key: 'alumni', label: 'Alumni', title: 'Alumni Stories' },
-  { key: 'staff', label: 'Former Staff', title: 'Our Former Staff' },
+  { key: 'student', label: 'Students', title: "Students' Voices" },
+  { key: 'parent', label: 'Parents', title: "Parents' Voices" },
+  { key: 'former-staff', label: 'Former Staff', title: 'Our Former Staff' },
 ];
+
+const matchesCategory = (item, category) => {
+  const value = String(item.category || '').toLowerCase();
+  return value === category || (category === 'parent' && value === 'parents') || (category === 'student' && value === 'alumni') || (category === 'former-staff' && value === 'staff');
+};
 
 function usePublishedTestimonials() {
   const [items, setItems] = useState([]);
@@ -48,11 +54,47 @@ function TestimonialCard({ item }) {
   </article>;
 }
 
+function ReviewForm({ onClose }) {
+  const [form, setForm] = useState({ name: '', designation: '', message: '', year: '', category: 'parent' });
+  const [file, setFile] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const submit = async event => {
+    event.preventDefault(); setSaving(true); setMessage('');
+    try {
+      if (file && !isImageFile(file)) throw new Error('Please select a valid image file.');
+      const photoUrl = file ? await uploadImageToHostinger(file) : '';
+      await addDoc(collection(db, 'testimonials'), {
+        name: form.name.trim(), detail: form.designation.trim(), designation: form.designation.trim(),
+        testimonial: form.message.trim(), message: form.message.trim(), year: form.year.trim(),
+        category: form.category, categoryLabel: TESTIMONIAL_CATEGORIES.find(item => item.key === form.category)?.label || form.category,
+        imageUrl: photoUrl, photoUrl, published: false, featured: false, status: 'pending',
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      setMessage('Thank you. Your review has been submitted for approval.');
+      setForm({ name: '', designation: '', message: '', year: '', category: 'parent' }); setFile(null);
+    } catch (error) { setMessage(error.message || 'Unable to submit your review.'); }
+    finally { setSaving(false); }
+  };
+  return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-emerald-950/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="review-title">
+    <form onSubmit={submit} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.2em] text-emerald-600">Share your experience</p><h2 id="review-title" className="mt-2 text-3xl font-black text-emerald-950">Add your review</h2></div><button type="button" onClick={onClose} className="rounded-full p-2 text-2xl text-slate-400 hover:bg-slate-100" aria-label="Close review form">×</button></div>
+      <p className="mt-3 text-sm leading-6 text-slate-500">Your review will be checked by the Ansar English School administration before it appears publicly.</p>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold text-slate-700">Name<input required maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Designation<input required maxLength={120} value={form.designation} onChange={e => setForm({ ...form, designation: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Year<input required maxLength={20} value={form.year} onChange={e => setForm({ ...form, year: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Category<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="admin-input"><option value="student">Student</option><option value="parent">Parent</option><option value="former-staff">Former Staff</option></select></label></div>
+      <label className="mt-4 block text-sm font-bold text-slate-700">Upload photo <span className="font-normal text-slate-400">(optional)</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setFile(e.target.files?.[0] || null)} className="admin-input file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-bold file:text-emerald-800" /></label>
+      <label className="mt-4 block text-sm font-bold text-slate-700">Message <span className="font-normal text-slate-400">(20–1,500 characters)</span><textarea required minLength={20} maxLength={1500} rows="6" value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className="admin-input" /></label>
+      {message && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800" role="status">{message}</p>}
+      <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-5 py-3 font-bold text-slate-600">Cancel</button><button disabled={saving} className="rounded-xl bg-emerald-800 px-5 py-3 font-black text-white disabled:opacity-60">{saving ? 'Submitting…' : 'Submit review'}</button></div>
+    </form>
+  </div>;
+}
+
 export default function Testimonials({ compact = false }) {
   const { items, loading, error } = usePublishedTestimonials();
-  const [active, setActive] = useState('parents');
+  const [active, setActive] = useState('parent');
+  const [showReviewForm, setShowReviewForm] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
-  const visible = useMemo(() => compact ? items : items.filter(item => String(item.category || '').toLowerCase() === active), [items, active, compact]);
+  const visible = useMemo(() => compact ? items : items.filter(item => matchesCategory(item, active)), [items, active, compact]);
   useEffect(() => { setSlideIndex(0); }, [active, items.length, compact]);
   useEffect(() => {
     if (!compact || visible.length < 2) return;
@@ -63,11 +105,11 @@ export default function Testimonials({ compact = false }) {
   const content = <section id="testimonials" className={`${compact ? 'mt-24' : 'min-h-screen'} bg-gradient-to-b from-emerald-50/50 via-white to-white py-16 sm:py-24`}>
     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl text-center motion-safe:animate-[flow-fade_700ms_ease-out]">
-        <p className="text-sm font-black uppercase tracking-[.25em] text-emerald-600">Community voices</p><h1 className="mt-3 text-4xl font-black tracking-tight text-emerald-950 sm:text-6xl">Voices of Ansar</h1><p className="mt-4 text-lg text-slate-600 sm:text-xl">Stories, Memories &amp; Experiences</p>
+        <p className="text-sm font-black uppercase tracking-[.25em] text-emerald-600">Community voices</p><h1 className="mt-3 text-4xl font-black tracking-tight text-emerald-950 sm:text-6xl">Voices of Ansar</h1><p className="mt-4 text-lg text-slate-600 sm:text-xl">Stories, Memories &amp; Experiences</p>{!compact && <button type="button" onClick={() => setShowReviewForm(true)} className="mt-7 inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-3 font-black text-white shadow-lg transition hover:bg-emerald-700"><span className="text-2xl leading-none">+</span> Add your review</button>}
       </div>
       {!compact && <div className="mt-10 flex justify-center"><div className="inline-flex flex-wrap justify-center gap-2 rounded-2xl border border-emerald-100 bg-white p-2 shadow-sm" role="tablist" aria-label="Testimonial categories">{TESTIMONIAL_CATEGORIES.map(item => <button key={item.key} type="button" role="tab" aria-selected={active === item.key} onClick={() => setActive(item.key)} className={`rounded-xl px-4 py-2.5 text-sm font-black transition duration-300 sm:px-6 ${active === item.key ? 'bg-emerald-800 text-white shadow-lg' : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-800'}`}>{item.label}</button>)}</div></div>}
       <div className="mt-12"><h2 className="text-center text-2xl font-extrabold text-emerald-950 sm:text-3xl">{compact ? 'Stories from our community' : category.title}</h2>{loading ? <div className="mt-8 rounded-3xl bg-white p-12 text-center text-slate-500 shadow-sm" role="status">Loading testimonials…</div> : error ? <div className="mt-8 rounded-3xl border border-red-100 bg-red-50 p-8 text-center text-red-700">{error}</div> : visible.length ? (compact ? <div key={visible[slideIndex]?.id} className="mx-auto mt-8 max-w-3xl motion-safe:animate-[testimonial-in-out_5200ms_ease-in-out_infinite]"><TestimonialCard item={visible[slideIndex]} /></div> : <div key={active} className="mx-auto mt-8 grid max-w-5xl gap-6 motion-safe:animate-[flow-fade_420ms_ease-out]">{visible.map(item => <TestimonialCard item={item} key={item.id} />)}</div>) : <div className="mt-8 rounded-3xl border border-dashed border-emerald-200 bg-white p-12 text-center text-slate-500">There are no published stories in this category yet.</div>}</div>
     </div>
   </section>;
-  return compact ? content : <Layout>{content}</Layout>;
+  return compact ? content : <Layout>{content}{showReviewForm && <ReviewForm onClose={() => setShowReviewForm(false)} />}</Layout>;
 }
