@@ -59,10 +59,12 @@ function ReviewForm({ onClose }) {
   const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const submit = async event => {
     event.preventDefault(); setSaving(true); setMessage('');
     try {
-      if (file && !isImageFile(file)) throw new Error('Please select a valid image file.');
+      if (!file) throw new Error('Please upload a photo to submit your review.');
+      if (!isImageFile(file)) throw new Error('Please select a valid image file.');
       const photoUrl = file ? await uploadImageToHostinger(file) : '';
       await addDoc(collection(db, 'testimonials'), {
         name: form.name.trim(), detail: form.designation.trim(), designation: form.designation.trim(),
@@ -71,7 +73,7 @@ function ReviewForm({ onClose }) {
         imageUrl: photoUrl, photoUrl, published: false, featured: false, status: 'pending',
         createdAt: serverTimestamp(), updatedAt: serverTimestamp()
       });
-      setMessage('Thank you. Your review has been submitted for approval.');
+      setSubmitted(true);
       setForm({ name: '', designation: '', message: '', year: '', category: 'parent' }); setFile(null);
     } catch (error) { setMessage(error.message || 'Unable to submit your review.'); }
     finally { setSaving(false); }
@@ -81,11 +83,12 @@ function ReviewForm({ onClose }) {
       <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.2em] text-emerald-600">Share your experience</p><h2 id="review-title" className="mt-2 text-3xl font-black text-emerald-950">Add your review</h2></div><button type="button" onClick={onClose} className="rounded-full p-2 text-2xl text-slate-400 hover:bg-slate-100" aria-label="Close review form">×</button></div>
       <p className="mt-3 text-sm leading-6 text-slate-500">Your review will be checked by the Ansar English School administration before it appears publicly.</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold text-slate-700">Name<input required maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Designation<input required maxLength={120} value={form.designation} onChange={e => setForm({ ...form, designation: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Year<input required maxLength={20} value={form.year} onChange={e => setForm({ ...form, year: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Category<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="admin-input"><option value="student">Student</option><option value="parent">Parent</option><option value="former-staff">Former Staff</option></select></label></div>
-      <label className="mt-4 block text-sm font-bold text-slate-700">Upload photo <span className="font-normal text-slate-400">(optional)</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setFile(e.target.files?.[0] || null)} className="admin-input file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-bold file:text-emerald-800" /></label>
+      <label className="mt-4 block text-sm font-bold text-slate-700">Upload photo <span className="font-normal text-red-500">(required)</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setFile(e.target.files?.[0] || null)} className="admin-input file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-bold file:text-emerald-800" /></label>
       <label className="mt-4 block text-sm font-bold text-slate-700">Message <span className="font-normal text-slate-400">(20–1,500 characters)</span><textarea required minLength={20} maxLength={1500} rows="6" value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className="admin-input" /></label>
       {message && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800" role="status">{message}</p>}
       <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-5 py-3 font-bold text-slate-600">Cancel</button><button disabled={saving} className="rounded-xl bg-emerald-800 px-5 py-3 font-black text-white disabled:opacity-60">{saving ? 'Submitting…' : 'Submit review'}</button></div>
     </form>
+    {submitted && <div className="fixed inset-0 z-[110] flex items-center justify-center bg-emerald-950/50 p-4 backdrop-blur-sm"><div className="w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl motion-safe:animate-[flow-fade_300ms_ease-out]"><div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-100 text-emerald-700"><svg className="h-12 w-12 motion-safe:animate-[scale-in_500ms_ease-out]" viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="23" stroke="currentColor" strokeWidth="4" className="opacity-20" /><path d="M14 27.5 22 35l16-18" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" className="motion-safe:animate-[draw-check_600ms_ease-out_forwards]" strokeDasharray="40" strokeDashoffset="40" /></svg></div><h3 className="mt-5 text-2xl font-black text-emerald-950">Review submitted</h3><p className="mt-3 leading-7 text-slate-600">Thank you for sharing your experience. Your review has been sent to the school administration for approval.</p><button type="button" onClick={onClose} className="mt-6 rounded-xl bg-emerald-800 px-6 py-3 font-black text-white hover:bg-emerald-700">Done</button></div></div>}
   </div>;
 }
 
