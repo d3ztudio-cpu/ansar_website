@@ -11,6 +11,8 @@ const allowedOrigins = new Set(['https://ansar-english-school.web.app', 'https:/
 const safeSegment = value => String(value || '').trim().replace(/[^a-zA-Z0-9 _.-]/g, '').slice(0, 80);
 
 const ADMISSION_EMAIL_FROM = process.env.ADMISSION_EMAIL_FROM || 'Admissions Office <admissions@ansarschool.in>';
+const ADMIN_NOTIFICATION_EMAILS = (process.env.ADMIN_NOTIFICATION_EMAILS || 'principal@ansar.in,principal@ansarschool.in,ansarmedia@ansarschool.in').split(',').map(email => email.trim()).filter(Boolean);
+const ADMIN_NOTIFICATION_FROM = process.env.ADMIN_NOTIFICATION_FROM || 'Ansar English School <hr@ansar.in>';
 
 function admissionName(application) {
   return application.studentName || application.fullName || 'Applicant';
@@ -80,6 +82,36 @@ exports.sendAdmissionStatusNotification = onDocumentUpdated({
     logger.info('Admission status email processed', { applicationId: event.params.applicationId, status: application.status, email: emailResult.sent === true });
   } catch (error) {
     logger.error('Admission status notification failed', { applicationId: event.params.applicationId, status: application.status, error: error.message });
+  }
+});
+
+exports.sendPendingReviewNotification = onDocumentCreated({
+  document: 'testimonials/{testimonialId}',
+  region: 'asia-south1',
+  secrets: [resendApiKey],
+}, async event => {
+  const review = event.data?.data();
+  if (!review || review.published === true) return;
+  const name = String(review.name || 'A visitor').trim();
+  const category = String(review.categoryLabel || review.category || 'Review').trim();
+  const text = `A new ${category.toLowerCase()} review from ${name} is waiting for approval in the admin portal.`;
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${resendApiKey.value()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: ADMIN_NOTIFICATION_FROM,
+        to: ADMIN_NOTIFICATION_EMAILS,
+        subject: `Action needed: new ${category} review`,
+        text: `${text}\n\nOpen: https://ansarschool.in/admin/testimonials`,
+        html: `<p>${text}</p><p><a href="https://ansarschool.in/admin/testimonials">Open pending reviews</a></p>`,
+      }),
+    });
+    if (!response.ok) throw new Error(`Resend returned HTTP ${response.status}: ${await response.text()}`);
+    await event.data.ref.set({ notificationState: { adminEmail: { sent: true, at: admin.firestore.FieldValue.serverTimestamp() } } }, { merge: true });
+    logger.info('Pending review admin email sent', { testimonialId: event.params.testimonialId });
+  } catch (error) {
+    logger.error('Pending review admin email failed', { testimonialId: event.params.testimonialId, error: error.message });
   }
 });
 

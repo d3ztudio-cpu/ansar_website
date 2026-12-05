@@ -8,11 +8,12 @@ export const TESTIMONIAL_CATEGORIES = [
   { key: 'student', label: 'Students', title: "Students' Voices" },
   { key: 'parent', label: 'Parents', title: "Parents' Voices" },
   { key: 'former-staff', label: 'Former Staff', title: 'Our Former Staff' },
+  { key: 'alumni', label: 'Alumni', title: "Alumni's Voices" },
 ];
 
 const matchesCategory = (item, category) => {
   const value = String(item.category || '').toLowerCase();
-  return value === category || (category === 'parent' && value === 'parents') || (category === 'student' && value === 'alumni') || (category === 'former-staff' && value === 'staff');
+  return value === category || (category === 'parent' && value === 'parents') || (category === 'former-staff' && value === 'staff');
 };
 
 function usePublishedTestimonials() {
@@ -82,7 +83,7 @@ function ReviewForm({ onClose }) {
     <form onSubmit={submit} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
       <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.2em] text-emerald-600">Share your experience</p><h2 id="review-title" className="mt-2 text-3xl font-black text-emerald-950">Add your review</h2></div><button type="button" onClick={onClose} className="rounded-full p-2 text-2xl text-slate-400 hover:bg-slate-100" aria-label="Close review form">×</button></div>
       <p className="mt-3 text-sm leading-6 text-slate-500">Your review will be checked by the Ansar English School administration before it appears publicly.</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold text-slate-700">Name<input required maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Designation<input required maxLength={120} value={form.designation} onChange={e => setForm({ ...form, designation: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Year<input required maxLength={20} value={form.year} onChange={e => setForm({ ...form, year: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Category<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="admin-input"><option value="student">Student</option><option value="parent">Parent</option><option value="former-staff">Former Staff</option></select></label></div>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold text-slate-700">Name<input required maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Designation<input required maxLength={120} value={form.designation} onChange={e => setForm({ ...form, designation: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Year<input required maxLength={20} value={form.year} onChange={e => setForm({ ...form, year: e.target.value })} className="admin-input" /></label><label className="text-sm font-bold text-slate-700">Category<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="admin-input"><option value="student">Student</option><option value="parent">Parent</option><option value="former-staff">Former Staff</option><option value="alumni">Alumni</option></select></label></div>
       <label className="mt-4 block text-sm font-bold text-slate-700">Upload photo <span className="font-normal text-red-500">(required)</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setFile(e.target.files?.[0] || null)} className="admin-input file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-bold file:text-emerald-800" /></label>
       <label className="mt-4 block text-sm font-bold text-slate-700">Message <span className="font-normal text-slate-400">(20–1,500 characters)</span><textarea required minLength={20} maxLength={1500} rows="6" value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className="admin-input" /></label>
       {message && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800" role="status">{message}</p>}

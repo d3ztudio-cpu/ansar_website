@@ -1,4 +1,6 @@
 const DEFAULT_SPREADSHEET_ID = '1ymcRw-HqJfbqcRWa4BXXFzID4prJ20LhrTNK24jpVVE';
+const ADMIN_NOTIFICATION_TO = 'principal@ansar.in';
+const ADMIN_NOTIFICATION_CC = 'principal@ansarschool.in,ansarmedia@ansarschool.in';
 
 const SHEET_COLUMNS = {
   updates: [
@@ -245,6 +247,10 @@ function doPost(e) {
 
     if (action === 'sendContactAck') {
       return json_({ ok: true, emailed: sendContactAcknowledgement_(body) });
+    }
+
+    if (action === 'sendComplaintAdminNotification') {
+      return json_({ ok: true, emailed: sendComplaintAdminNotification_(body.record || {}) });
     }
 
     if (action === 'delete') {
@@ -724,6 +730,46 @@ function saveRecord_(body) {
   return record;
 }
 
+function sendComplaintAdminNotification_(record) {
+  const name = String(record.name || 'A visitor').trim();
+  const category = String(record.category || 'Complaint').trim();
+  const message = String(record.message || '').trim();
+  const complaintId = String(record.id || '').trim();
+  const adminLink = 'https://ansarschool.in/admin/contact-submissions' + (complaintId ? '?complaintId=' + encodeURIComponent(complaintId) : '');
+  const subject = 'Action needed: new contact submission - ' + String(record.category || 'Enquiry').trim();
+  const body = [
+    'A new contact submission has been received through the Ansar English School website.',
+    '',
+    'Name: ' + name,
+    'Phone: ' + String(record.phone || '').trim(),
+    'Email: ' + String(record.email || '').trim(),
+    'Category: ' + category,
+    'Destination: ' + String(record.destination || '').trim(),
+    '',
+    'Complaint:',
+    message,
+    '',
+    'Open the complaint in the admin portal and download its PDF: ' + adminLink
+  ].join('\n');
+  const html = '<p>A new complaint has been submitted through the Ansar English School website.</p>'
+    + '<p><strong>From:</strong> ' + name + '<br><strong>Category:</strong> ' + category + '</p>'
+    + '<p><strong>Complaint:</strong><br>' + message.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>') + '</p>'
+    + '<p><a href="' + adminLink + '">Open complaint and download PDF</a></p>';
+  MailApp.sendEmail({ to: ADMIN_NOTIFICATION_TO, cc: ADMIN_NOTIFICATION_CC, subject: subject, body: body, htmlBody: html, name: 'Ansar English School Website' });
+  return true;
+}
+
+function testAdminComplaintNotification() {
+  return sendComplaintAdminNotification_({
+    name: 'Test visitor',
+    phone: '+91 99999 99999',
+    email: 'test@example.com',
+    destination: 'School',
+    category: 'Complaint',
+    message: 'This is a test complaint notification. No action is required.'
+  });
+}
+
 // Stores only an opt-in FCM device token. The public web app never exposes
 // the subscriber list to visitors.
 function registerPushToken_(body) {
@@ -898,6 +944,8 @@ function sendContactAcknowledgement_(body) {
     htmlBody: html,
     name: 'Ansar English School'
   });
+
+  sendComplaintAdminNotification_(body);
 
   return true;
 }

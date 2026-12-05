@@ -155,6 +155,8 @@ function RouteFallback() {
 const ADMIN_EMAILS = [
   "d3ztudio@gmail.com",
   "ansarmedia@ansarschool.in",
+  "principal@ansar.in",
+  "principal@ansarschool.in",
   "aesmedia2025@gmail.com",
 ];
 const SPROUTS_ADMIN_EMAIL = "sprouts@ansar.in";

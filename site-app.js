@@ -22,6 +22,8 @@ const FALLBACK_NAV = [
 const ADMIN_EMAILS = [
   'd3ztudio@gmail.com',
   'ansarmedia@ansarschool.in',
+  'principal@ansar.in',
+  'principal@ansarschool.in',
   'shafeeqpulikkal32@gmail.com',
   'ansarschooloffice@gmail.com',
   'your_email@domain.com' // <-- Replace with your admin email

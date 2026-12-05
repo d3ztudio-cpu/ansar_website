@@ -23,6 +23,8 @@ import {
 const ADMIN_EMAILS = [
   'd3ztudio@gmail.com',
   'ansarmedia@ansarschool.in',
+  'principal@ansar.in',
+  'principal@ansarschool.in',
   'ansarschooloffice@gmail.com',
   'aesmedia2025@gmail.com'
 ];

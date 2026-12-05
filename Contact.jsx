@@ -160,9 +160,12 @@ ${formData.message}`;
       await sendContactAcknowledgement({
         name: formData.name.trim(),
         email: formData.email.trim(),
+        phone: `${formData.phoneCountryCode} ${formData.phone.trim()}`,
         destination: formData.destination,
         category: formData.category,
-        applyingForClass
+        applyingForClass,
+        message: formData.message.trim(),
+        id: `contact-${Date.now()}`
       });
     } catch (error) {
       console.error('Unable to send acknowledgement email:', error);

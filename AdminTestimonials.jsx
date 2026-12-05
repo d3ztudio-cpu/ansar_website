@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from './firebase-init';
 
-const labels = { student: 'Student', parent: 'Parent', 'former-staff': 'Former Staff', parents: 'Parent', alumni: 'Student', staff: 'Former Staff' };
+const labels = { student: 'Student', parent: 'Parent', 'former-staff': 'Former Staff', alumni: 'Alumni', parents: 'Parent', staff: 'Former Staff' };
 
 export default function AdminTestimonials() {
   const [items, setItems] = useState([]);
